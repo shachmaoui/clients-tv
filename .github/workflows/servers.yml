@@ -2,7 +2,10 @@ name: servers health
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    # Two slots a day: GitHub's scheduler can delay or drop a run under load,
+    # so a second attempt an hour later keeps the daily update from being lost.
+    - cron: "17 4 * * *"
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
