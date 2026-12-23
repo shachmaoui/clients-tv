@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-23T11:29:42Z",
+  "updated_at": "2026-12-23T13:45:27Z",
   "source": "Clients TV daily host check (from outside Morocco)",
   "count": 6,
-  "ok": 4,
+  "ok": 2,
   "hosts": [
     {
       "id": "line.ottcst.org",
@@ -11,20 +11,14 @@
       "base_url": "http://line.ottcst.org",
       "role": "stream",
       "label": "السيرفر الرئيسي ديال الخط (line.ottcst.org)",
-      "tested_at": "2026-12-23T11:28:52Z",
-      "status": "ok",
+      "tested_at": "2026-12-23T13:44:36Z",
+      "status": "degraded",
       "reachable": true,
       "http_status": 200,
-      "ttfb_ms": 522,
-      "api": true,
-      "account": {
-        "auth": 1,
-        "state": "Active",
-        "expires": "1805309026",
-        "max_connections": "1",
-        "active_connections": "0"
-      },
-      "error": null
+      "ttfb_ms": 551,
+      "api": false,
+      "account": null,
+      "error": "player_api.php did not answer with an account (no Xtream API)"
     },
     {
       "id": "line.ottcst.com",
@@ -32,20 +26,14 @@
       "base_url": "http://line.ottcst.com",
       "role": "stream",
       "label": "نفس الخط، رابط .com",
-      "tested_at": "2026-12-23T11:28:52Z",
-      "status": "ok",
+      "tested_at": "2026-12-23T13:44:37Z",
+      "status": "degraded",
       "reachable": true,
       "http_status": 200,
-      "ttfb_ms": 589,
-      "api": true,
-      "account": {
-        "auth": 1,
-        "state": "Active",
-        "expires": "1805309026",
-        "max_connections": "1",
-        "active_connections": "0"
-      },
-      "error": null
+      "ttfb_ms": 571,
+      "api": false,
+      "account": null,
+      "error": "player_api.php did not answer with an account (no Xtream API)"
     },
     {
       "id": "line.crystal-ott.com",
@@ -53,11 +41,11 @@
       "base_url": "http://line.crystal-ott.com",
       "role": "stream",
       "label": "سيرفر آخر ديال البانيل (line.crystal-ott.com)",
-      "tested_at": "2026-12-23T11:28:53Z",
+      "tested_at": "2026-12-23T13:44:38Z",
       "status": "degraded",
       "reachable": true,
       "http_status": 200,
-      "ttfb_ms": 417,
+      "ttfb_ms": 743,
       "api": false,
       "account": null,
       "error": "player_api.php did not answer with an account (no Xtream API)"
@@ -68,19 +56,13 @@
       "base_url": "http://mag.ottcst.com",
       "role": "cdn",
       "label": "سيرفر الصور واللوكوات (mag.ottcst.com)",
-      "tested_at": "2026-12-23T11:28:54Z",
+      "tested_at": "2026-12-23T13:44:39Z",
       "status": "ok",
       "reachable": true,
       "http_status": 200,
-      "ttfb_ms": 442,
-      "api": true,
-      "account": {
-        "auth": 1,
-        "state": "Active",
-        "expires": "1805309026",
-        "max_connections": "1",
-        "active_connections": "0"
-      },
+      "ttfb_ms": 540,
+      "api": false,
+      "account": null,
       "error": null
     },
     {
@@ -89,11 +71,11 @@
       "base_url": "https://crystalpanel.net",
       "role": "panel",
       "label": "لوحة البانيل ديالك (crystalpanel.net)",
-      "tested_at": "2026-12-23T11:28:54Z",
+      "tested_at": "2026-12-23T13:44:39Z",
       "status": "ok",
       "reachable": true,
       "http_status": 403,
-      "ttfb_ms": 58,
+      "ttfb_ms": 81,
       "api": false,
       "account": null,
       "error": null
@@ -104,7 +86,7 @@
       "base_url": "http://vocotv.pro:8080",
       "role": "panel",
       "label": "بانيل عطيتيه كمثال (vocotv.pro:8080)",
-      "tested_at": "2026-12-23T11:29:42Z",
+      "tested_at": "2026-12-23T13:45:27Z",
       "status": "down",
       "reachable": false,
       "http_status": null,
