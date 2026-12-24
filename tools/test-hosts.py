@@ -6,6 +6,12 @@ Reads hosts.tsv (id|base_url|role|label, one host per line), asks each host
 
 Env: OTT_TEST_USER, OTT_TEST_PASS (optional; without them only reachability
 and latency are measured), HOSTS, OUT.
+
+A player_api.php call that does not come back with an account is retried once
+after a short backoff, so one refused login or dropped connection does not
+flip a host. Each host record carries a `failure` field naming what went
+wrong (account_refused, no_account, http_error, connection_error) or null
+when the host is ok.
 """
 import json
 import os
@@ -22,6 +28,7 @@ USER = os.environ.get("OTT_TEST_USER", "")
 PASSWORD = os.environ.get("OTT_TEST_PASS", "")
 OUT = os.environ.get("OUT", os.path.join(os.path.dirname(HERE), "servers.json"))
 TIMEOUT = 12
+RETRY_BACKOFF = 3  # seconds before the single retry of a player_api.php call
 UA = "ClientsTV-healthcheck/1.0"
 
 
@@ -49,6 +56,17 @@ def probe(url):
                 "error": type(e).__name__ + ": " + str(e)[:160]}
 
 
+def api_account(api):
+    """Return the player_api user_info dict, or None when no account came back."""
+    if not api or api["status"] != 200 or api["body"][:1] != b"{":
+        return None
+    try:
+        info = json.loads(api["body"].decode("utf-8", "replace")).get("user_info") or {}
+    except ValueError:
+        return None
+    return info or None
+
+
 def check(host):
     base = host["base_url"].rstrip("/")
     role = host["role"]
@@ -57,8 +75,14 @@ def check(host):
     if USER and PASSWORD:
         q = urllib.parse.urlencode({"username": USER, "password": PASSWORD})
         api = probe(base + "/player_api.php?" + q)
+        # One retry after a short backoff: a single refused login or a dropped
+        # connection should not be enough to mark the host degraded.
+        if api_account(api) is None:
+            time.sleep(RETRY_BACKOFF)
+            api = probe(base + "/player_api.php?" + q)
 
-    api_ok = bool(api and api["status"] == 200 and api["body"][:1] == b"{")
+    info = api_account(api)
+    api_ok = info is not None
     plain = None if api_ok else probe(base + "/")
 
     out = {
@@ -70,26 +94,23 @@ def check(host):
         "api": False,
         "account": None,
         "error": None,
+        "failure": None,
     }
 
     if api_ok:
         out.update(reachable=True, http_status=api["status"], ttfb_ms=api["ttfb_ms"], api=True)
-        try:
-            info = (json.loads(api["body"].decode("utf-8", "replace")).get("user_info") or {})
-        except ValueError:
-            info = {}
-        if info:
-            out["account"] = {
-                "auth": info.get("auth"),
-                "state": info.get("status"),
-                "expires": info.get("exp_date"),
-                "max_connections": info.get("max_connections"),
-                "active_connections": info.get("active_cons"),
-            }
+        out["account"] = {
+            "auth": info.get("auth"),
+            "state": info.get("status"),
+            "expires": info.get("exp_date"),
+            "max_connections": info.get("max_connections"),
+            "active_connections": info.get("active_cons"),
+        }
         if str(info.get("auth")) == "1":
             out["status"] = "ok"
         else:
             out["status"] = "degraded"
+            out["failure"] = "account_refused"
             out["error"] = "player_api answered but the test account was refused"
         return out
 
@@ -97,10 +118,12 @@ def check(host):
         out.update(reachable=True, http_status=api["status"], ttfb_ms=api["ttfb_ms"])
         if role == "stream":
             out["status"] = "degraded"
+            out["failure"] = "no_account" if api["status"] == 200 else "http_error"
             out["error"] = "player_api.php did not answer with an account (no Xtream API)"
         else:
             out["status"] = "ok" if api["status"] < 500 else "degraded"
             if api["status"] >= 500:
+                out["failure"] = "http_error"
                 out["error"] = "HTTP %s on player_api.php" % api["status"]
         return out
 
@@ -113,9 +136,11 @@ def check(host):
             out["error"] = "HTTP %s to a scripted request (a browser challenge is normal on a panel)" % plain["status"]
         else:
             out["status"] = "degraded"
+            out["failure"] = "http_error"
             out["error"] = "HTTP %s on /" % plain["status"]
         return out
 
+    out["failure"] = "connection_error"
     out["error"] = (plain or api or {}).get("error") or "no answer"
     return out
 
